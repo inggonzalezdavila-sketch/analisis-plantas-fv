@@ -123,7 +123,12 @@
     whatsappLink.hidden=!contactChannels.whatsappPhone;
     if (contactChannels.whatsappPhone) whatsappLink.href=`https://wa.me/${contactChannels.whatsappPhone}?text=${encodeURIComponent(message)}`;
     emailLink.hidden=!contactChannels.email;
-    if (contactChannels.email) emailLink.href=`mailto:${encodeURIComponent(contactChannels.email)}?subject=${encodeURIComponent(`Solicitud de cotización: ${service.name}`)}&body=${encodeURIComponent(message)}`;
+    if (contactChannels.email) {
+      const composeParams=new URLSearchParams({to:contactChannels.email,su:`Solicitud de cotización: ${service.name}`,body:message});
+      emailLink.href=`https://mail.google.com/mail/?view=cm&fs=1&${composeParams}`;
+      emailLink.target='_blank';
+      emailLink.rel='noopener';
+    }
     pending.hidden=Boolean(contactChannels.whatsappPhone||contactChannels.email);
     details.showModal();
   }
