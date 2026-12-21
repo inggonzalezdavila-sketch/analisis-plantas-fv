@@ -48,7 +48,7 @@
 .service-details-content{padding:25px 32px 30px}.service-details-content h2{margin:0;color:#102b4e;font-size:clamp(22px,3vw,30px)}
 .service-details-content>p:not(.eyebrow){margin:11px 0;color:#5d7167;line-height:1.6}
 .service-details-content ul{display:grid;gap:8px;margin:17px 0 24px;padding-left:22px;color:#284a3e;line-height:1.5}
-.service-details-content .analyse{display:inline-block;text-decoration:none}.service-contact-pending{display:inline-block;color:#77877f;font-size:12px}
+.service-contact-actions{display:flex;flex-wrap:wrap;gap:10px}.service-details-content .service-contact-button{display:inline-block;text-decoration:none}.service-contact-button[hidden]{display:none}.service-whatsapp{background:#128c59!important}.service-email{background:#12345a!important}.service-contact-pending{display:inline-block;color:#77877f;font-size:12px}
 .public-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px max(7vw,32px);border-top:1px solid #dce5df;background:#fff;color:#52665e;font-size:12px}
 .public-footer a{color:#147e60;font-weight:800;text-decoration:none}
 @media(max-width:900px){.public-site .topbar{padding-left:20px;padding-right:20px}.public-site .gallery-grid,.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
