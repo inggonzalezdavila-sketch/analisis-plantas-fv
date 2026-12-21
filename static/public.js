@@ -271,6 +271,7 @@
       } catch(error) { projectStatus.textContent=error.message;projectStatus.classList.add('error'); }
       try {
         const serviceData=await requestJson('/api/public/services');
+        contactChannels=serviceData.contactChannels||contactChannels;
         contactUrl=serviceData.contactUrl||'';
         allServices=serviceData.items||[];
         if(adminPage){const adminData=await requestJson('/api/services');allServices=adminData.items||[];}
