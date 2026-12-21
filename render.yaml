@@ -14,3 +14,7 @@ services:
         value: apps_script
       - key: PUBLIC_QUOTE_CONTACT_URL
         sync: false
+      - key: PUBLIC_QUOTE_EMAIL
+        sync: false
+      - key: PUBLIC_QUOTE_WHATSAPP_PHONE
+        sync: false

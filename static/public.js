@@ -13,7 +13,7 @@
   let projectGroups = [];
   let allServices = [];
   let services = [];
-  let contactUrl = '';
+  let contactChannels = {email:'',whatsappPhone:''};
   let isAdmin = false;
   let editingId = '';
   let activeProjectPhotos = [];
@@ -116,24 +116,15 @@
     document.querySelector('#service-details-name').textContent=service.name;
     document.querySelector('#service-details-description').textContent=service.description;
     document.querySelector('#service-details-list').innerHTML=(service.services||[]).map(item=>`<li>${escapeHtml(item)}</li>`).join('');
-    const contactLink=document.querySelector('#service-quote-link');
+    const whatsappLink=document.querySelector('#service-whatsapp-link');
+    const emailLink=document.querySelector('#service-email-link');
     const pending=document.querySelector('#service-contact-pending');
-    contactLink.hidden=false;
-    if (contactUrl) {
-      contactLink.href=contactUrl;
-      contactLink.classList.remove('is-disabled');
-      contactLink.removeAttribute('aria-disabled');
-      contactLink.removeAttribute('title');
-      contactLink.target=contactUrl.startsWith('https:')?'_blank':'_self';
-      pending.hidden=true;
-    } else {
-      contactLink.href='#';
-      contactLink.classList.add('is-disabled');
-      contactLink.setAttribute('aria-disabled','true');
-      contactLink.title='Configura PUBLIC_QUOTE_CONTACT_URL en Render';
-      contactLink.target='_self';
-      pending.hidden=false;
-    }
+    const message=`Hola, quisiera solicitar una cotización para el servicio: ${service.name}.`;
+    whatsappLink.hidden=!contactChannels.whatsappPhone;
+    if (contactChannels.whatsappPhone) whatsappLink.href=`https://wa.me/${contactChannels.whatsappPhone}?text=${encodeURIComponent(message)}`;
+    emailLink.hidden=!contactChannels.email;
+    if (contactChannels.email) emailLink.href=`mailto:${encodeURIComponent(contactChannels.email)}?subject=${encodeURIComponent(`Solicitud de cotización: ${service.name}`)}&body=${encodeURIComponent(message)}`;
+    pending.hidden=Boolean(contactChannels.whatsappPhone||contactChannels.email);
     details.showModal();
   }
 
@@ -141,7 +132,7 @@
     servicesStatus.className='gallery-status';
     try {
       const data=await requestJson('/api/public/services');
-      contactUrl=data.contactUrl||'';
+      contactChannels=data.contactChannels||contactChannels;
       allServices=data.items||[];
       if (isAdmin) {
         const adminData=await requestJson('/api/services');
@@ -222,8 +213,6 @@
   servicesGrid.addEventListener('click',event=>{const button=event.target.closest('[data-service-details]');if(!button)return;const service=services.find(item=>item.id===button.dataset.serviceDetails);if(service)renderServiceDetails(service);});
   document.querySelector('#service-details-close').addEventListener('click',()=>details.close());
   details.addEventListener('click',event=>{if(event.target===details)details.close();});
-  document.querySelector('#service-quote-link').addEventListener('click',event=>{if(!contactUrl)event.preventDefault();});
-
   document.querySelector('#services-admin-close').addEventListener('click',()=>{adminPanel.hidden=true;});
   document.querySelector('#service-editor-cancel').addEventListener('click',resetServiceForm);
   serviceForm.addEventListener('submit',async event=>{

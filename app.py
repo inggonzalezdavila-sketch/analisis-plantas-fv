@@ -1607,11 +1607,24 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 items = service_store.list_services(include_hidden=False)
                 public_fields = ("id", "name", "description", "services", "published", "sortOrder", "imageAvailable", "thumbnailData")
-                contact = os.environ.get("PUBLIC_QUOTE_CONTACT_URL", "").strip()
-                parsed_contact = urlparse(contact)
-                if not ((parsed_contact.scheme == "https" and parsed_contact.netloc) or (parsed_contact.scheme in {"mailto", "tel"} and parsed_contact.path)):
-                    contact = ""
-                self.send_json({"items": [{key: item[key] for key in public_fields if key in item} for item in items if item.get("published", True)], "contactUrl": contact})
+                contact_email = os.environ.get("PUBLIC_QUOTE_EMAIL", "").strip()
+                if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", contact_email):
+                    contact_email = ""
+                contact_phone = re.sub(r"\D", "", os.environ.get("PUBLIC_QUOTE_WHATSAPP_PHONE", ""))
+                if not 8 <= len(contact_phone) <= 15:
+                    contact_phone = ""
+                legacy_contact = os.environ.get("PUBLIC_QUOTE_CONTACT_URL", "").strip()
+                parsed_contact = urlparse(legacy_contact)
+                if not contact_email and parsed_contact.scheme == "mailto" and re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", parsed_contact.path):
+                    contact_email = parsed_contact.path
+                if not contact_phone and parsed_contact.scheme == "https" and parsed_contact.netloc.lower() in {"wa.me", "www.wa.me"}:
+                    legacy_phone = re.sub(r"\D", "", parsed_contact.path)
+                    if 8 <= len(legacy_phone) <= 15:
+                        contact_phone = legacy_phone
+                self.send_json({
+                    "items": [{key: item[key] for key in public_fields if key in item} for item in items if item.get("published", True)],
+                    "contactChannels": {"email": contact_email, "whatsappPhone": contact_phone},
+                })
             except google_sheets.GoogleSheetsError as error:
                 self.send_json({"error": str(error)}, HTTPStatus.SERVICE_UNAVAILABLE)
             except (sqlite3.Error, OSError):
